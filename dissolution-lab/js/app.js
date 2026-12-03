@@ -172,7 +172,8 @@ function render(options = {}) {
   if (chart) drawChart(chart);
   if (options.scrollTop) window.scrollTo(0, 0);
   else window.scrollTo(0, y);
-  if (options.focusFeedback) document.querySelector(".feedback")?.scrollIntoView({ block: "center" });
+  const focus = options.focus || (options.focusFeedback ? ".feedback" : "");
+  if (focus) document.querySelector(focus)?.scrollIntoView({ block: "center" });
   save();
 }
 
@@ -937,21 +938,22 @@ function submitHypothesis() {
   const result = checkHypothesis({ factor: state.factor, direction: state.direction, because: state.because });
   if (!result.complete) {
     const lines = [];
-    if (!state.direction) lines.push("請選擇你預測時間會縮短、延長，還是不變。");
-    if ((state.because || "").trim().length < 8) lines.push("用完整的一句寫出原因。");
+    if (!state.direction) lines.push("請先按「縮短」、「延長」或「保持不變」。方向寫在原因裡不算。");
+    if ((state.because || "").trim().length < 4) lines.push("請用一句寫出原因，例如：溫度高，水的粒子運動較快。");
+    state.hypothesisOK = false;
     state.feedback = { tone: "warn", lines };
     render({ focusFeedback: true });
     return;
   }
   state.hypothesisOK = true;
   state.marks.hypothesis = result.quality === "strong" ? true : "partial";
-  const lines = ["這條假說可以測試：它有因素、方向和原因。"];
+  const lines = ["這條假說可以測試。按下面的「下一步：辨認變數」繼續。"];
   if (result.quality === "strong") lines.push("原因用了粒子的想法，清楚。");
-  else lines.push("原因還可以更具體。做完實驗後，可以用粒子的運動、接觸或擴散補寫。");
-  lines.push("先不要改你的預測。做完實驗，用數據決定支持還是不支持。");
-  state.feedback = { tone: result.quality === "strong" ? "good" : "warn", lines };
+  else lines.push("原因還可以補上粒子怎樣運動或接觸。你現在就可以繼續。");
+  lines.push("先不要改預測。做完實驗，用數據決定支持還是不支持。");
+  state.feedback = { tone: "good", lines };
   unlockNext("hypothesis");
-  render({ focusFeedback: true });
+  render({ focus: ".actions" });
 }
 
 function submitVariables() {

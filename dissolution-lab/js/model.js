@@ -195,7 +195,7 @@ export function hypothesisSentence(factor, direction, because) {
 
 export function scoreReason(factor, because) {
   const t = (because || "").trim();
-  if (t.length < 8) return "weak";
+  if (t.length < 4) return "weak";
   if (factor === "temp") {
     const particle = /粒子|分子|微粒/.test(t);
     const motion = /快|動能|運動|擴散/.test(t);
@@ -218,7 +218,7 @@ export function scoreReason(factor, because) {
 
 export function checkHypothesis({ factor, direction, because }) {
   const quality = scoreReason(factor, because);
-  const complete = Boolean(factor) && Boolean(direction) && (because || "").trim().length >= 8;
+  const complete = Boolean(factor) && Boolean(direction) && (because || "").trim().length >= 4;
   return { complete, quality, ok: complete };
 }
 
