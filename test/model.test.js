@@ -130,6 +130,9 @@ test("hypothesis can be testable even when the prediction is false", () => {
   assert.equal(wrong.ok, true);
   const empty = checkHypothesis({ factor: "temp", direction: "shorter", because: "快" });
   assert.equal(empty.ok, false);
+  const short = checkHypothesis({ factor: "temp", direction: "shorter", because: "粒子運動較快" });
+  assert.equal(short.ok, true);
+  assert.equal(short.quality, "strong");
   const strong = checkHypothesis({
     factor: "particle",
     direction: "shorter",
